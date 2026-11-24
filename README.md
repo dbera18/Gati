@@ -1,6 +1,6 @@
-# PaceUp: Every Step Has a Purpose
+# Gati: Every Step Has a Purpose
 
-PaceUp is a fitness community where people share the reason behind their runs and workouts. Instead of focusing on pace or distance, every story starts with a purpose, whether it's for themselves, for someone they love, or for a cause. By sharing why they move, members inspire and encourage each other to keep going.
+Gati is a fitness community where people share the reason behind their runs and workouts. Instead of focusing on pace or distance, every story starts with a purpose, whether it's for themselves, for someone they love, or for a cause. By sharing why they move, members inspire and encourage each other to keep going.
 
 > **Status: early prototype.** Things will change quickly and may break.
 
