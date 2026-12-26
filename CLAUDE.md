@@ -1,6 +1,6 @@
-# PaceUp
+# Gati
 
-PaceUp is a fitness community app. Tagline: **"Every Step Has a Purpose."**
+Gati is a fitness community app. Tagline: **"Every Step Has a Purpose."**
 
 ## Stack
 

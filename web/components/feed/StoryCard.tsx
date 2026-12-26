@@ -2,6 +2,7 @@ import { Story } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import Avatar from "@/components/ui/Avatar";
 import PurposeTag from "@/components/ui/PurposeTag";
+import SampleTag from "@/components/ui/SampleTag";
 import { cardInteractive } from "@/components/ui/styles";
 
 // The story is the hero: big serif text, with the tag above and the author quiet below.
@@ -11,7 +12,10 @@ export default function StoryCard({ story }: { story: Story }) {
       {/* a soft wash of the purpose color in the corner */}
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-(--tag-bg) opacity-60 blur-2xl" />
       <div className="relative">
-        <PurposeTag value={story.purpose} />
+        <div className="flex flex-wrap items-center gap-2">
+          <PurposeTag value={story.purpose} />
+          {story.is_sample && <SampleTag />}
+        </div>
         <blockquote className="mt-5 font-serif text-[1.375rem] leading-[1.55] tracking-[-0.005em] text-text sm:text-[1.625rem]">
           <span aria-hidden className="-ml-1 mr-0.5 font-serif text-[1.15em] text-accent-text">“</span>
           <span className="whitespace-pre-line break-words">{story.body}</span>

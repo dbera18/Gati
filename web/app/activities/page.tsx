@@ -2,7 +2,7 @@ import EmptyFeed from "@/components/feed/EmptyFeed";
 import FeedList from "@/components/feed/FeedList";
 import PageHeader from "@/components/shell/PageHeader";
 
-export const metadata = { title: "Activities · PaceUp" };
+export const metadata = { title: "Activities · Gati" };
 
 export default function ActivitiesPage() {
   return (

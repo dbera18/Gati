@@ -40,6 +40,7 @@ class StoryRead(BaseModel):
     purpose: Purpose
     body: str
     display_name: str | None
+    is_sample: bool
     created_at: datetime
 
 
@@ -127,6 +128,7 @@ class ActivityRead(BaseModel):
     note: str | None
     display_name: str | None
     started_at: datetime | None
+    is_sample: bool
     created_at: datetime
 
     @field_validator("started_at", "created_at")

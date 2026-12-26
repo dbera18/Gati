@@ -17,7 +17,7 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: "PaceUp: Every Step Has a Purpose",
+  title: "Gati: Every Step Has a Purpose",
   description: "A community where people share the reason behind their runs and workouts.",
 };
 

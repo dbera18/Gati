@@ -1,4 +1,4 @@
-// Everything the frontend needs to talk to the PaceUp backend.
+// Everything the frontend needs to talk to the Gati backend.
 
 // NEXT_PUBLIC_ variables are baked into the browser code when the app is built.
 // The fallback keeps local development working if .env.local is missing.
@@ -57,6 +57,7 @@ export type Story = {
   purpose: Purpose;
   body: string;
   display_name: string | null;
+  is_sample: boolean; // demo content added by the owner
   created_at: string;
 };
 
@@ -71,19 +72,20 @@ export type Activity = {
   purpose: Purpose | null;
   note: string | null;
   display_name: string | null;
+  is_sample: boolean; // demo content added by the owner
   started_at: string | null; // when the workout happened (known for imports)
-  created_at: string; // when it was shared on PaceUp
+  created_at: string; // when it was shared on Gati
   pace_s_per_km: number | null; // calculated by the backend
 };
 
-export type NewActivity = Omit<Activity, "id" | "created_at" | "pace_s_per_km" | "started_at"> & {
+export type NewActivity = Omit<Activity, "id" | "created_at" | "pace_s_per_km" | "started_at" | "is_sample"> & {
   started_at?: string | null;
 };
 
 // ---------- Requests ----------
 
 const SERVER_DOWN_MESSAGE =
-  "We can't reach the PaceUp server right now. Please make sure the backend is running and try again.";
+  "We can't reach the Gati server right now. Please make sure the backend is running and try again.";
 
 // fetch() only throws when the request never gets an answer (server off, no network).
 async function request(path: string, init?: RequestInit): Promise<Response> {
@@ -116,6 +118,11 @@ async function postJson<T>(path: string, payload: unknown, what: string): Promis
     throw new Error(
       await validationMessage(response, "Something doesn't look right. Please check the fields and try again."),
     );
+  }
+  if (response.status === 429) {
+    // Too many posts in a short time. The backend says how long to wait.
+    const data = await response.json().catch(() => null);
+    throw new Error(typeof data?.detail === "string" ? data.detail : "Please wait a few minutes and try again.");
   }
   if (!response.ok) {
     throw new Error(`We couldn't save your ${what}. Please try again in a moment.`);

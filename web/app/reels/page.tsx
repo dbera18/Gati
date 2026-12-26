@@ -1,6 +1,6 @@
 import ComingSoon from "@/components/shell/ComingSoon";
 
-export const metadata = { title: "Reels · PaceUp" };
+export const metadata = { title: "Reels · Gati" };
 
 export default function ReelsPage() {
   return (

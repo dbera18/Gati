@@ -6,10 +6,15 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import Base, get_db
 from app.main import app
+from app.protection import import_limiter, post_limiter
 
 
 @pytest.fixture
 def client():
+    # Start every test with fresh posting limits.
+    post_limiter.reset()
+    import_limiter.reset()
+
     # A brand-new in-memory SQLite database for each test, so tests never touch Postgres.
     # StaticPool keeps one connection open; otherwise each connection would get its own
     # empty in-memory database.

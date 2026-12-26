@@ -6,7 +6,7 @@ import PageHeader from "@/components/shell/PageHeader";
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-2xl px-4 sm:px-6">
-      <PageHeader eyebrow="The PaceUp community" title="Every Step Has a Purpose.">
+      <PageHeader eyebrow="The Gati community" title="Every Step Has a Purpose.">
         Real stories behind every run, walk, ride and lift.
       </PageHeader>
       <Composer />

@@ -23,7 +23,7 @@ def columns(engine):
 def test_adds_started_at_to_an_existing_table():
     engine = make_old_database()
     assert "started_at" not in columns(engine)
-    assert add_missing_columns(engine) == ["activities.started_at"]
+    assert add_missing_columns(engine) == ["activities.started_at", "activities.is_sample"]
     assert "started_at" in columns(engine)
 
 
@@ -33,6 +33,13 @@ def test_keeps_existing_rows():
     with engine.connect() as connection:
         rows = connection.execute(text("SELECT activity_type, started_at FROM activities")).all()
     assert rows == [("run", None)]  # old activities simply have no start time
+
+
+def test_existing_rows_are_not_samples():
+    engine = make_old_database()
+    add_missing_columns(engine)
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT is_sample FROM activities")).scalar() == 0
 
 
 def test_running_twice_is_harmless():
