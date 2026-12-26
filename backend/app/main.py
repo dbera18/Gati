@@ -11,6 +11,7 @@ from app.db import Base, engine, get_db
 from app.importers import MAX_IMPORT_BYTES, ImportProblem, summarize_workout_file
 from app.migrations import add_missing_columns
 from app.models import Activity, Story
+from app.protection import limit_imports, limit_posts, require_admin
 from app.schemas import ActivityCreate, ActivityImportPreview, ActivityRead, StoryCreate, StoryRead
 
 
@@ -38,7 +39,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/stories", response_model=StoryRead, status_code=201)
+@app.post("/stories", response_model=StoryRead, status_code=201, dependencies=[Depends(limit_posts)])
 def create_story(story: StoryCreate, db: Session = Depends(get_db)):
     new_story = Story(**story.model_dump())
     db.add(new_story)
@@ -57,7 +58,7 @@ def list_stories(
 
 
 
-@app.post("/activities", response_model=ActivityRead, status_code=201)
+@app.post("/activities", response_model=ActivityRead, status_code=201, dependencies=[Depends(limit_posts)])
 def create_activity(activity: ActivityCreate, db: Session = Depends(get_db)):
     new_activity = Activity(**activity.model_dump())
     db.add(new_activity)
@@ -76,7 +77,7 @@ def list_activities(
 
 
 
-@app.post("/activities/import", response_model=ActivityImportPreview)
+@app.post("/activities/import", response_model=ActivityImportPreview, dependencies=[Depends(limit_imports)])
 async def import_activity(file: UploadFile = File(...)):
     """Read a GPX, TCX or FIT file and return a summary preview. Nothing is saved.
 
@@ -92,3 +93,24 @@ async def import_activity(file: UploadFile = File(...)):
     finally:
         await file.close()
     return asdict(summary)
+
+
+# ---------- Removing posts (owner only) ----------
+
+
+def delete_or_404(db: Session, model, item_id: int):
+    item = db.get(model, item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="We couldn't find that post.")
+    db.delete(item)
+    db.commit()
+
+
+@app.delete("/stories/{story_id}", status_code=204, dependencies=[Depends(require_admin)])
+def delete_story(story_id: int, db: Session = Depends(get_db)):
+    delete_or_404(db, Story, story_id)
+
+
+@app.delete("/activities/{activity_id}", status_code=204, dependencies=[Depends(require_admin)])
+def delete_activity(activity_id: int, db: Session = Depends(get_db)):
+    delete_or_404(db, Activity, activity_id)

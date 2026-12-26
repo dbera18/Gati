@@ -1,5 +1,7 @@
 import pytest
 
+from app.protection import post_limiter
+
 
 def post(client, **fields):
     return client.post("/activities", json=fields)
@@ -145,6 +147,7 @@ def test_list_activities_newest_first(client):
 
 def test_list_activities_defaults_to_50(client):
     for _ in range(55):
+        post_limiter.reset()  # this test is about listing, not posting limits
         post(client, activity_type="walk", duration_s=60)
     assert len(client.get("/activities").json()) == 50
 

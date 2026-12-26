@@ -117,6 +117,11 @@ async function postJson<T>(path: string, payload: unknown, what: string): Promis
       await validationMessage(response, "Something doesn't look right. Please check the fields and try again."),
     );
   }
+  if (response.status === 429) {
+    // Too many posts in a short time. The backend says how long to wait.
+    const data = await response.json().catch(() => null);
+    throw new Error(typeof data?.detail === "string" ? data.detail : "Please wait a few minutes and try again.");
+  }
   if (!response.ok) {
     throw new Error(`We couldn't save your ${what}. Please try again in a moment.`);
   }
