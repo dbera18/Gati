@@ -2,6 +2,7 @@ import { Activity, findActivityType } from "@/lib/api";
 import { DistanceUnit, formatDate, formatDistance, formatDuration, formatPace } from "@/lib/format";
 import { HeartIcon } from "@/components/ui/Icons";
 import PurposeTag from "@/components/ui/PurposeTag";
+import SampleTag from "@/components/ui/SampleTag";
 import { cardInteractive } from "@/components/ui/styles";
 
 function Stat({ value, label }: { value: string; label: string }) {
@@ -36,6 +37,7 @@ export default function ActivityCard({ activity, unit }: { activity: Activity; u
             <time dateTime={when}>{formatDate(when)}</time>
           </p>
         </div>
+        {activity.is_sample && <SampleTag />}
       </header>
 
       <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-10">

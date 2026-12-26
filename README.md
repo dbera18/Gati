@@ -82,14 +82,6 @@ Open http://localhost:3000 to see the story wall. The frontend finds the backend
 
 Each visitor can post 10 times and import 20 files per 10 minutes, with a higher limit for all visitors together. Past that, the API answers `429` and says how long to wait.
 
-### Removing a post
-
-1. Make a long random key: `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`
-2. Set it as `ADMIN_KEY` in `backend/.env`, or in your host's environment variables. Never commit it.
-3. Open `/docs`, find the post's `id` with `GET /stories` or `GET /activities`, then use the matching `DELETE` with your key.
-
-On a host that puts a proxy in front of the app (like Render), also set `BEHIND_PROXY=true` so limits apply to each visitor rather than to everyone as one.
-
 A story has a `purpose` (one of: `for_myself`, `for_someone_i_love`, `for_mental_wellbeing`, `for_a_cause`, `for_my_family`, `to_prove_i_can`, `for_my_community`), a `body` (1–1000 characters), and an optional `display_name`.
 
 An activity has an `activity_type` (`run`, `swim`, `ride`, `gym`, `walk`, `other`) and a `duration_s` (1 second to 24 hours). These are optional:
@@ -110,3 +102,15 @@ Distance is stored in meters and time in seconds. The API also returns `pace_s_p
 XML files are checked with `defusedxml` first, so files with DTDs or entities are refused. FIT files must pass their checksum.
 
 When the server starts, `app/migrations.py` adds any new columns to tables that already exist (for example `activities.started_at`). That's because `create_all` only creates missing tables, not missing columns.
+
+### Sample posts
+
+From `backend/`, run `python -m app.seed` to add a few demo posts, or `python -m app.seed --remove` to take them out. The app labels each one "Sample".
+
+### Removing a post
+
+1. Make a long random key: `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`
+2. Set it as `ADMIN_KEY` in `backend/.env`, or in your host's environment variables. Never commit it.
+3. Open `/docs`, find the post's `id` with `GET /stories` or `GET /activities`, then use the matching `DELETE` with your key.
+
+On a host that puts a proxy in front of the app (like Render), also set `BEHIND_PROXY=true` so limits apply to each visitor rather than to everyone as one.

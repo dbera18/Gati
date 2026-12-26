@@ -57,6 +57,7 @@ export type Story = {
   purpose: Purpose;
   body: string;
   display_name: string | null;
+  is_sample: boolean; // demo content added by the owner
   created_at: string;
 };
 
@@ -71,12 +72,13 @@ export type Activity = {
   purpose: Purpose | null;
   note: string | null;
   display_name: string | null;
+  is_sample: boolean; // demo content added by the owner
   started_at: string | null; // when the workout happened (known for imports)
   created_at: string; // when it was shared on Gati
   pace_s_per_km: number | null; // calculated by the backend
 };
 
-export type NewActivity = Omit<Activity, "id" | "created_at" | "pace_s_per_km" | "started_at"> & {
+export type NewActivity = Omit<Activity, "id" | "created_at" | "pace_s_per_km" | "started_at" | "is_sample"> & {
   started_at?: string | null;
 };
 

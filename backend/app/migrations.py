@@ -16,6 +16,8 @@ from sqlalchemy.engine import Engine
 # (table, column, SQL type) for every column added after a table first shipped.
 ADDED_COLUMNS = [
     ("activities", "started_at", "TIMESTAMP WITH TIME ZONE"),
+    ("activities", "is_sample", "BOOLEAN NOT NULL DEFAULT FALSE"),
+    ("stories", "is_sample", "BOOLEAN NOT NULL DEFAULT FALSE"),
 ]
 
 
