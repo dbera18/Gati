@@ -33,6 +33,8 @@ class Activity(Base):
     purpose: Mapped[str | None] = mapped_column(String(32), nullable=True)
     note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     display_name: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    # The name of its video in the video folder (see app/videos.py), if it has one.
+    video: Mapped[str | None] = mapped_column(String(40), nullable=True)
     # When the workout actually happened (e.g. read from an imported file).
     # created_at is when it was shared on Gati.
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

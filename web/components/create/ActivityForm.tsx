@@ -5,6 +5,7 @@ import {
   ACTIVITY_TYPES,
   ActivityType,
   createActivity,
+  uploadVideo,
   MAX_DISTANCE_M,
   MAX_DURATION_S,
   MAX_HEART_RATE,
@@ -19,6 +20,7 @@ import { useApp } from "@/components/shell/AppProvider";
 import { ChevronIcon, UploadIcon } from "@/components/ui/Icons";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
+import VideoField from "./VideoField";
 import { input } from "@/components/ui/styles";
 
 type Errors = Partial<Record<"type" | "distance" | "time" | "heartRate" | "form", string>>;
@@ -58,6 +60,7 @@ export default function ActivityForm({ onPosted, onImport }: Props) {
   const [purpose, setPurpose] = useState<Purpose | "">("");
   const [note, setNote] = useState("");
   const [name, setName] = useState("");
+  const [video, setVideo] = useState<File | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -114,6 +117,7 @@ export default function ActivityForm({ onPosted, onImport }: Props) {
 
     setSubmitting(true);
     try {
+      const videoName = video ? await uploadVideo(video) : null;
       await createActivity({
         activity_type: activityType,
         distance_m: distanceMeters,
@@ -122,6 +126,7 @@ export default function ActivityForm({ onPosted, onImport }: Props) {
         purpose: purpose || null,
         note: note.trim() || null,
         display_name: name.trim() || null,
+        video: videoName,
       });
       onPosted("Nice work, logged!");
     } catch (err) {
@@ -289,6 +294,8 @@ export default function ActivityForm({ onPosted, onImport }: Props) {
         </div>
       </Field>
 
+      <VideoField id="activityVideo" file={video} onChange={setVideo} disabled={submitting} />
+
       <Field
         id="note"
         label="A note"
@@ -326,7 +333,7 @@ export default function ActivityForm({ onPosted, onImport }: Props) {
       )}
 
       <Button type="submit" variant="accent" size="lg" block disabled={submitting}>
-        {submitting ? "Logging…" : "Log activity"}
+        {submitting ? video ? "Uploading…" : "Logging…" : "Log activity"}
       </Button>
     </form>
   );

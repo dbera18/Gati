@@ -23,7 +23,7 @@ def columns(engine):
 def test_adds_started_at_to_an_existing_table():
     engine = make_old_database()
     assert "started_at" not in columns(engine)
-    assert add_missing_columns(engine) == ["activities.started_at", "activities.is_sample"]
+    assert add_missing_columns(engine) == ["activities.started_at", "activities.is_sample", "activities.video"]
     assert "started_at" in columns(engine)
 
 

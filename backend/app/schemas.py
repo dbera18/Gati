@@ -54,6 +54,8 @@ MIN_HEART_RATE, MAX_HEART_RATE = 30, 250
 
 Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
 
+VideoName = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}\.mp4$")]
+
 EARLIEST_START = datetime(1990, 1, 1, tzinfo=timezone.utc)
 
 
@@ -72,6 +74,7 @@ class ActivityCreate(BaseModel):
     purpose: Purpose | None = None
     note: Note | None = None
     display_name: DisplayName | None = None
+    video: VideoName | None = None  # the name POST /videos gave back
     started_at: datetime | None = None  # when the workout happened; defaults to "not known"
 
     @field_validator("distance_m")
@@ -127,6 +130,7 @@ class ActivityRead(BaseModel):
     purpose: Purpose | None
     note: str | None
     display_name: str | None
+    video: str | None
     started_at: datetime | None
     is_sample: bool
     created_at: datetime

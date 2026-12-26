@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     # Set to true on a host like Render, where requests arrive through a proxy.
     behind_proxy: bool = False
 
+    # Workout videos, saved in a folder on this computer. Off unless you turn it on.
+    video_uploads: bool = False
+    video_folder: str = "videos"
+
     model_config = SettingsConfigDict(env_file=".env")
 
 

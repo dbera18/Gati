@@ -86,9 +86,11 @@ def limit_with(limiter: RateLimiter):
 TEN_MINUTES = 10 * 60
 post_limiter = RateLimiter(per_visitor=10, in_total=100, window_s=TEN_MINUTES)
 import_limiter = RateLimiter(per_visitor=20, in_total=200, window_s=TEN_MINUTES)
+video_limiter = RateLimiter(per_visitor=20, in_total=40, window_s=TEN_MINUTES)
 
 limit_posts = limit_with(post_limiter)
 limit_imports = limit_with(import_limiter)
+limit_videos = limit_with(video_limiter)
 
 
 def require_admin(x_admin_key: str = Header(default="")):

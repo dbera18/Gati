@@ -6,6 +6,7 @@ import {
   ActivityType,
   checkImportFile,
   createActivity,
+  uploadVideo,
   findActivityType,
   importActivityFile,
   ImportPreview,
@@ -19,6 +20,7 @@ import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { FileIcon, LockIcon, UploadIcon } from "@/components/ui/Icons";
 import { input } from "@/components/ui/styles";
+import VideoField from "./VideoField";
 import PurposePicker from "./PurposePicker";
 
 const HOW_TO_EXPORT = [
@@ -59,6 +61,7 @@ export default function ImportFlow({ onPosted }: { onPosted: (message: string) =
   const [purpose, setPurpose] = useState<Purpose | null>(null);
   const [note, setNote] = useState("");
   const [name, setName] = useState("");
+  const [video, setVideo] = useState<File | null>(null);
   const [sharing, setSharing] = useState(false);
 
   async function handleFile(file: File | undefined) {
@@ -95,6 +98,7 @@ export default function ImportFlow({ onPosted }: { onPosted: (message: string) =
     setError(null);
     try {
       // Saved through the same endpoint as a hand-logged activity.
+      const videoName = video ? await uploadVideo(video) : null;
       await createActivity({
         activity_type: activityType,
         distance_m: activityType === "gym" ? null : preview.distance_m,
@@ -103,6 +107,7 @@ export default function ImportFlow({ onPosted }: { onPosted: (message: string) =
         purpose,
         note: note.trim() || null,
         display_name: name.trim() || null,
+        video: videoName,
         started_at: preview.started_at, // keep the real date of the workout
       });
       onPosted("Imported and shared!");
@@ -163,6 +168,8 @@ export default function ImportFlow({ onPosted }: { onPosted: (message: string) =
 
         <PurposePicker legend="What did you move for?" optional value={purpose} onChange={setPurpose} />
 
+        <VideoField id="import-video" file={video} onChange={setVideo} disabled={sharing} />
+
         <Field
           id="import-note"
           label="A note"
@@ -201,7 +208,7 @@ export default function ImportFlow({ onPosted }: { onPosted: (message: string) =
 
         <div className="space-y-3">
           <Button variant="accent" size="lg" block disabled={sharing} onClick={share}>
-            {sharing ? "Sharing…" : "Share"}
+            {sharing ? video ? "Uploading…" : "Sharing…" : "Share"}
           </Button>
           <Button variant="ghost" block onClick={() => setPreview(null)}>
             Choose a different file

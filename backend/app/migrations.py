@@ -17,6 +17,7 @@ from sqlalchemy.engine import Engine
 ADDED_COLUMNS = [
     ("activities", "started_at", "TIMESTAMP WITH TIME ZONE"),
     ("activities", "is_sample", "BOOLEAN NOT NULL DEFAULT FALSE"),
+    ("activities", "video", "VARCHAR(40)"),
     ("stories", "is_sample", "BOOLEAN NOT NULL DEFAULT FALSE"),
 ]
 

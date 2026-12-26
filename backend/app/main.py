@@ -1,8 +1,9 @@
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 
-from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -11,8 +12,9 @@ from app.db import Base, engine, get_db
 from app.importers import MAX_IMPORT_BYTES, ImportProblem, summarize_workout_file
 from app.migrations import add_missing_columns
 from app.models import Activity, Story
-from app.protection import limit_imports, limit_posts, require_admin
+from app.protection import limit_imports, limit_posts, limit_videos, require_admin
 from app.schemas import ActivityCreate, ActivityImportPreview, ActivityRead, StoryCreate, StoryRead
+from app.videos import delete_video, require_video_uploads, save_video, video_path
 
 
 @asynccontextmanager
@@ -60,6 +62,11 @@ def list_stories(
 
 @app.post("/activities", response_model=ActivityRead, status_code=201, dependencies=[Depends(limit_posts)])
 def create_activity(activity: ActivityCreate, db: Session = Depends(get_db)):
+    if activity.video:
+        # The video must be one we saved, and not already part of someone else's post.
+        used = db.scalars(select(Activity.id).where(Activity.video == activity.video)).first()
+        if used or not video_path(activity.video):
+            raise HTTPException(status_code=400, detail="We couldn't find that video. Please choose it again.")
     new_activity = Activity(**activity.model_dump())
     db.add(new_activity)
     db.commit()
@@ -95,6 +102,30 @@ async def import_activity(file: UploadFile = File(...)):
     return asdict(summary)
 
 
+# ---------- Videos (saved on this computer, off by default) ----------
+
+
+@app.get("/features")
+def features():
+    """Tells the website which optional features to show."""
+    return {"video_uploads": settings.video_uploads}
+
+
+@app.post("/videos", status_code=201, dependencies=[Depends(require_video_uploads), Depends(limit_videos)])
+async def upload_video(request: Request):
+    """Send the video file as the request body. Use the returned name in POST /activities."""
+    return {"video": await save_video(request)}
+
+
+@app.get("/videos/{name}")
+def watch_video(name: str):
+    path = video_path(name)
+    if path is None:
+        raise HTTPException(status_code=404, detail="We couldn't find that video.")
+    # FileResponse can send just part of a file, which players need for skipping ahead.
+    return FileResponse(path, media_type="video/mp4", headers={"X-Content-Type-Options": "nosniff"})
+
+
 # ---------- Removing posts (owner only) ----------
 
 
@@ -102,8 +133,10 @@ def delete_or_404(db: Session, model, item_id: int):
     item = db.get(model, item_id)
     if item is None:
         raise HTTPException(status_code=404, detail="We couldn't find that post.")
+    video = getattr(item, "video", None)
     db.delete(item)
     db.commit()
+    delete_video(video)
 
 
 @app.delete("/stories/{story_id}", status_code=204, dependencies=[Depends(require_admin)])

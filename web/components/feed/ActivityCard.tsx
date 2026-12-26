@@ -1,4 +1,4 @@
-import { Activity, findActivityType } from "@/lib/api";
+import { Activity, findActivityType, videoUrl } from "@/lib/api";
 import { DistanceUnit, formatDate, formatDistance, formatDuration, formatPace } from "@/lib/format";
 import { HeartIcon } from "@/components/ui/Icons";
 import PurposeTag from "@/components/ui/PurposeTag";
@@ -55,6 +55,18 @@ export default function ActivityCard({ activity, unit }: { activity: Activity; u
           <Stat value={formatPace(activity.pace_s_per_km, unit)} label="Pace" />
         )}
       </dl>
+
+      {activity.video && (
+        <video
+          // "#t=0.1" makes the browser show an early frame instead of a blank box
+          src={`${videoUrl(activity.video)}#t=0.1`}
+          controls
+          playsInline
+          preload="metadata"
+          aria-label={`Video from ${author}, who ${type.phrase}`}
+          className="mx-auto mt-6 max-h-[36rem] max-w-full rounded-2xl bg-black"
+        />
+      )}
 
       {activity.note && (
         <p className="mt-6 whitespace-pre-line break-words font-serif text-lg leading-relaxed text-text">{activity.note}</p>

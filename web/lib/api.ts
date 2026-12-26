@@ -73,12 +73,14 @@ export type Activity = {
   note: string | null;
   display_name: string | null;
   is_sample: boolean; // demo content added by the owner
+  video: string | null; // file name of its video, see videoUrl()
   started_at: string | null; // when the workout happened (known for imports)
   created_at: string; // when it was shared on Gati
   pace_s_per_km: number | null; // calculated by the backend
 };
 
-export type NewActivity = Omit<Activity, "id" | "created_at" | "pace_s_per_km" | "started_at" | "is_sample"> & {
+export type NewActivity = Omit<Activity, "id" | "created_at" | "pace_s_per_km" | "started_at" | "is_sample" | "video"> & {
+  video?: string | null;
   started_at?: string | null;
 };
 
@@ -143,6 +145,31 @@ export const getActivities = () => getJson<Activity[]>("/activities", "activitie
 export const createStory = (story: NewStory) => postJson<Story>("/stories", story, "story");
 export const createActivity = (activity: NewActivity) =>
   postJson<Activity>("/activities", activity, "activity");
+
+// ---------- Videos ----------
+
+export const MAX_VIDEO_BYTES = 200 * 1024 * 1024;
+
+export const getFeatures = () => getJson<{ video_uploads: boolean }>("/features", "features");
+export const videoUrl = (name: string) => `${API_URL}/videos/${name}`;
+
+// Quick checks in the browser, so wrong files never get uploaded.
+export function checkVideoFile(file: File): string | null {
+  if (!/\.(mp4|mov)$/i.test(file.name)) return "Choose an MP4 or MOV video.";
+  if (file.size > MAX_VIDEO_BYTES) return "That video is bigger than 200 MB. Try a shorter clip.";
+  if (file.size === 0) return "That file is empty. Try another one.";
+  return null;
+}
+
+// Save the video first. The name we get back is then posted with the activity.
+export async function uploadVideo(file: File): Promise<string> {
+  const response = await request("/videos", { method: "POST", headers: { "Content-Type": "video/mp4" }, body: file });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || typeof data?.video !== "string") {
+    throw new Error(typeof data?.detail === "string" ? data.detail : "We couldn't save that video. Please try again.");
+  }
+  return data.video;
+}
 
 // ---------- Importing from Strava, Garmin, etc. ----------
 

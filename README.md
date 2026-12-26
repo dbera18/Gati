@@ -114,3 +114,11 @@ From `backend/`, run `python -m app.seed` to add a few demo posts, or `python -m
 3. Open `/docs`, find the post's `id` with `GET /stories` or `GET /activities`, then use the matching `DELETE` with your key.
 
 On a host that puts a proxy in front of the app (like Render), also set `BEHIND_PROXY=true` so limits apply to each visitor rather than to everyone as one.
+
+### Workout videos (on your own computer)
+
+Videos are off by default. To turn them on, add `VIDEO_UPLOADS=true` to `backend/.env` and restart the backend. Activities then accept one MP4 or MOV video of up to 200 MB.
+
+Videos are saved in `backend/videos/`, which git ignores. To keep them somewhere else, such as an external drive, set `VIDEO_FOLDER=/Volumes/MyDrive/gati-videos`. Removing an activity also deletes its video.
+
+Leave this off on a public site for now: there's no login, and hosts like Render delete saved files when the app restarts.
