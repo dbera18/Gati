@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   PaceUp design system
+   Gati design system
    Every color, font, shadow and animation is defined here, once.
    Components use the names (bg-surface, text-muted, shadow-card…), never raw
    colors, so light and dark mode switch automatically.

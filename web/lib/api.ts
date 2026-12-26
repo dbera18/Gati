@@ -1,4 +1,4 @@
-// Everything the frontend needs to talk to the PaceUp backend.
+// Everything the frontend needs to talk to the Gati backend.
 
 // NEXT_PUBLIC_ variables are baked into the browser code when the app is built.
 // The fallback keeps local development working if .env.local is missing.
@@ -72,7 +72,7 @@ export type Activity = {
   note: string | null;
   display_name: string | null;
   started_at: string | null; // when the workout happened (known for imports)
-  created_at: string; // when it was shared on PaceUp
+  created_at: string; // when it was shared on Gati
   pace_s_per_km: number | null; // calculated by the backend
 };
 
@@ -83,7 +83,7 @@ export type NewActivity = Omit<Activity, "id" | "created_at" | "pace_s_per_km" |
 // ---------- Requests ----------
 
 const SERVER_DOWN_MESSAGE =
-  "We can't reach the PaceUp server right now. Please make sure the backend is running and try again.";
+  "We can't reach the Gati server right now. Please make sure the backend is running and try again.";
 
 // fetch() only throws when the request never gets an answer (server off, no network).
 async function request(path: string, init?: RequestInit): Promise<Response> {

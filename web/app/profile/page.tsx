@@ -1,6 +1,6 @@
 import ComingSoon from "@/components/shell/ComingSoon";
 
-export const metadata = { title: "Profile · PaceUp" };
+export const metadata = { title: "Profile · Gati" };
 
 export default function ProfilePage() {
   return (

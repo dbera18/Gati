@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="PaceUp API", lifespan=lifespan)
+app = FastAPI(title="Gati API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
