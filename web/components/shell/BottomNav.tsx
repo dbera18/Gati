@@ -27,11 +27,11 @@ function Item({ item, pathname }: { item: (typeof NAV_ITEMS)[number]; pathname: 
 }
 
 
-// Phone navigation: Home, Create, Activities.
+// Phone navigation: Home, Feels (when videos are on), Create, Activities.
 export default function BottomNav() {
   const pathname = usePathname();
-  const { openCreate } = useApp();
-  const [home, activities] = NAV_ITEMS;
+  const { openCreate, videosOn } = useApp();
+  const [home, feels, activities] = NAV_ITEMS;
 
   return (
     <nav
@@ -40,6 +40,7 @@ export default function BottomNav() {
     >
       <ul className="mx-auto flex max-w-md items-center px-2 pt-1">
         <Item item={home} pathname={pathname} />
+        {videosOn && <Item item={feels} pathname={pathname} />}
         <li className="flex flex-1 justify-center">
           <button
             type="button"

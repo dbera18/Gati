@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { checkVideoFile, getFeatures } from "@/lib/api";
+import { useState } from "react";
+import { checkVideoFile } from "@/lib/api";
+import { useApp } from "@/components/shell/AppProvider";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { input } from "@/components/ui/styles";
@@ -15,20 +16,10 @@ type Props = {
 
 // Choose a workout video. Shows nothing when the backend has video uploads turned off.
 export default function VideoField({ id, file, onChange, disabled }: Props) {
-  const [enabled, setEnabled] = useState(false);
+  const { videosOn } = useApp();
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    getFeatures()
-      .then((features) => !cancelled && setEnabled(features.video_uploads))
-      .catch(() => {}); // can't ask, so leave the field hidden
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (!enabled) return null;
+  if (!videosOn) return null;
 
   return (
     <Field

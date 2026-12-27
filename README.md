@@ -115,6 +115,10 @@ From `backend/`, run `python -m app.seed` to add a few demo posts, or `python -m
 
 On a host that puts a proxy in front of the app (like Render), also set `BEHIND_PROXY=true` so limits apply to each visitor rather than to everyone as one.
 
+### Feels
+
+With videos on, the Feels page (`/feels`) shows workout videos one per screen. Swipe, scroll or use the arrow keys to move between them.
+
 ### Workout videos (on your own computer)
 
 Videos are off by default. To turn them on, add `VIDEO_UPLOADS=true` to `backend/.env` and restart the backend. Activities then accept one MP4 or MOV video of up to 200 MB.

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { getFeatures } from "@/lib/api";
 import { DistanceUnit } from "@/lib/format";
 
 export type CreateKind = "story" | "activity" | "import";
@@ -19,6 +20,8 @@ type AppState = {
   // km or miles, shared by the activity form and the cards
   unit: DistanceUnit;
   setUnit: (unit: DistanceUnit) => void;
+  // Whether the backend accepts videos. Until it answers, assume not.
+  videosOn: boolean;
 };
 
 const AppContext = createContext<AppState | null>(null);
@@ -37,6 +40,7 @@ export default function AppProvider({ children }: { children: ReactNode }) {
   const [feedVersion, setFeedVersion] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [unit, setUnit] = useState<DistanceUnit>("km");
+  const [videosOn, setVideosOn] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const openCreate = useCallback((kind?: CreateKind) => {
@@ -54,13 +58,19 @@ export default function AppProvider({ children }: { children: ReactNode }) {
     toastTimer.current = setTimeout(() => setToast(null), 3500);
   }, []);
 
+  useEffect(() => {
+    getFeatures()
+      .then((features) => setVideosOn(features.video_uploads))
+      .catch(() => {}); // can't ask, so leave video features hidden
+  }, []);
+
   useEffect(() => () => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
   }, []);
 
   return (
     <AppContext.Provider
-      value={{ createOpen, createKind, openCreate, closeCreate, setCreateKind, notifyPosted, feedVersion, toast, unit, setUnit }}
+      value={{ createOpen, createKind, openCreate, closeCreate, setCreateKind, notifyPosted, feedVersion, toast, unit, setUnit, videosOn }}
     >
       {children}
     </AppContext.Provider>

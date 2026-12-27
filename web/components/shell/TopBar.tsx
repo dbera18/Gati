@@ -10,7 +10,7 @@ import { NAV_ITEMS } from "./nav";
 
 export default function TopBar() {
   const pathname = usePathname();
-  const { openCreate } = useApp();
+  const { openCreate, videosOn } = useApp();
 
   return (
     <header className="sticky top-0 z-30 border-b border-line/60 bg-bg/80 backdrop-blur-xl">
@@ -20,7 +20,7 @@ export default function TopBar() {
         {/* Desktop navigation (phones use the bottom bar instead) */}
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-1">
-            {NAV_ITEMS.map(({ href, label }) => {
+            {NAV_ITEMS.filter((item) => videosOn || item.href !== "/feels").map(({ href, label }) => {
               const active = pathname === href;
               return (
                 <li key={href}>
